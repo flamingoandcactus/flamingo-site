@@ -1,88 +1,106 @@
-# A workflow for a project with no tracker and no forge: the items are in local.db, and the result is a branch in the source repository.
-# Add an item with `beehave item add`, then run it with `beehave run <item> --workflow workflow.star`.
+# One change of the website, from a GitHub issue to a reviewed draft pull request: plan, implement, gate, review, fix, pull request.
+# OpenCode starts it (see AGENTS.md). By hand: `beehest item add`, then `beehest run issue-<number>` in the repository folder.
+# The settings that you can change are the names in capitals below. No line holds a path of your machine.
 #
-# Four things are set for OpenCode on this machine, and they differ from the stock template:
-#   * every agent step names `runner = "opencode"`, because a step with no runner asks for
-#     Claude, and this config has no Claude runner;
-#   * every agent step names a model as provider/model, because that is how OpenCode takes one;
-#   * every agent step sets timeout and idle_timeout. A free model can go silent when it is
-#     over its quota: OpenCode then retries and prints nothing, and without idle_timeout the
-#     step waits for hours. It now fails in about two minutes instead;
-#   * no step passes `sandbox = sandbox()`, because OpenCode has no sandbox and the engine
-#     refuses a sandboxed step with it. The project file sets sandbox = "off" to match.
+#   * plan reads the code and returns a plan;
+#   * implement makes the change and writes the commit message;
+#   * the engine commits, then runs the gate itself. No agent says whether the checks passed;
+#   * review is another model in a new session. It reads the whole diff of the exact commit that passed the gate;
+#   * fix gets the findings, and the gate and the review run again;
+#   * the engine pushes an approved commit to GitHub as a branch and opens a draft pull request. Nothing merges.
 
 load("@beehest//review_fix.star", "is_void", "void_names")
 
-# The model of every agent step: subq-savant-1.4-free (free), set 2026-12-09.
-# Change this one line when the default changes.
-MODEL = "opencode/subq-savant-1.4-free"
+# The two models, as opencode-go/<model id>. `opencode models opencode-go` lists the ids of your plan.
+# Keep them from two different makers, so that the reviewer does not share the blind spots of the writer.
+WRITER = "opencode-go/deepseek-v4.1-flash"
+REVIEWER = "opencode-go/glm-5.3"
+
+# The branch that the pull requests go into. Keep it the same as base_branch in the project file.
+BASE = "main"
+
+# The runner of runners.star. Beehest never picks OpenCode by itself, so every agent step names it.
+RUNNER = "opencode"
+
+# The sandbox of every agent step: it reads and writes the work folder, reaches these two hosts, and cannot open the rest of
+# your home folder. To turn it off, set this to None and set sandbox = "off" in the project file.
+SANDBOX = sandbox(network = ["opencode.ai", "models.dev"])
+
+# The longest time of one agent step, and the longest time with no output. OpenCode prints nothing while a model thinks
+# or while a command runs, and also when your plan is over its limit. So a short IDLE stops good work, and no IDLE waits for an hour.
+TIMEOUT = "30m"
+IDLE = "8m"
+
+# The gate-and-review passes of one item. The last pass has no fix, because nothing would review that fix.
+MAX_PASSES = 3
 
 # The gates in a row that may give no verdict before the item stops.
 VOID_LIMIT = 3
 
-def capped(step, name, item):
-    """Stops the item when a cap ended the agent step. The output `stop` is "turns", "budget" or "context", and the work of a capped run may be half done."""
-    if step.stop != "":
-        fail("REFUSE: the %s step stopped at the %s cap before it finished. Raise the cap or split the item. A plain beehave resume replays this stop. To start the item again, run beehave resume %s, then beehave cancel %s, then beehave run %s." % (name, step.stop, item.id, item.id, item.id))
+MESSAGE = ["commit_subject", "commit_body"]
 
-def judged(item, rerun_void):
-    """Runs the gate and returns the first result that judged the code. A gate that failed a step is red and judged the code.
-    A gate with an unknown step and no failed step is void: the host killed it, or it did not run. It gave no verdict, so the gate runs again.
-    After VOID_LIMIT void results in a row the item stops: the code was never judged, and a fix agent would change working code."""
+def step(name, item, model, **more):
+    """Runs one agent step with the settings that all steps share, and stops the item when a cap cut the step short."""
+    done = agent(name = name, prompt = "prompts/%s.md" % name, model = model, runner = RUNNER, timeout = TIMEOUT, idle_timeout = IDLE, sandbox = SANDBOX, **more)
+
+    if done.stop != "":
+        fail("REFUSE: the %s step stopped at the %s cap before it finished. Split the item into smaller ones." % (name, done.stop))
+    return done
+
+def judged(item):
+    """Runs the gate of the project file until it gives a verdict. A gate that was killed says nothing about the code, so it runs again."""
     for _ in range(VOID_LIMIT):
-        check = gate(name = "check")  # The gate command is the one in the project file.
+        check = gate(name = "check")
 
-        if not rerun_void or not is_void(check):
+        if not is_void(check):
             return check
 
-    fail("REFUSE: the gate gave no verdict %d times in a row. The steps with no result: %s. The code was not judged. Fix the gate command, then run beehave run %s again." % (VOID_LIMIT, void_names(check), item.id))
+    fail("REFUSE: the gate gave no verdict %d times in a row. The steps with no result: %s. Run the gate command by hand and fix it." % (VOID_LIMIT, void_names(check)))
+
+def closing(item):
+    """Returns the line that makes GitHub close the issue when the pull request merges. The id issue-12 or issue-12-2 names issue 12."""
+    parts = item.id.split("-")
+
+    if len(parts) > 1 and parts[0] == "issue" and parts[1].isdigit():
+        return "\n\nCloses #" + parts[1]
+    return ""
 
 def main(item):
-    # The agent steps read and edit the work folder. The engine runs the gate itself.
-    plan = agent(name = "plan", prompt = "prompts/plan.md", model = MODEL, runner = "opencode", timeout = "10m", idle_timeout = "2m", edits = False, inputs = {"item": item})
-    capped(plan, "plan", item)
+    checks = facts().gate
 
-    # The implement step sits behind patched. The true branch is the new code: it reads the facts and gives the implement step the base branch as the input base.
-    # A new run, and an open run that did not reach this call, take it. The false branch is the old code, unchanged: a run that already recorded the implement step replays it.
-    if patched("implement-base"):
-        implement = agent(name = "implement", prompt = "prompts/implement.md", model = MODEL, runner = "opencode", timeout = "10m", idle_timeout = "2m", outputs = ["commit_subject", "commit_body"], output_tries = 2, inputs = {"item": item, "base": facts().base_branch})
-    else:
-        implement = agent(name = "implement", prompt = "prompts/implement.md", model = MODEL, runner = "opencode", timeout = "10m", idle_timeout = "2m", outputs = ["commit_subject", "commit_body"], output_tries = 2, inputs = {"item": item})
-    capped(implement, "implement", item)
+    plan = step("plan", item, WRITER, edits = False, inputs = {"item": item})
 
-    # The rerun of a void gate sits behind patched. A run that already recorded a void gate and the fix step after it replays them as they were.
-    rerun_void = patched("void-gate")
+    # The commit that the item starts from. The review reads everything after it, also when a fix added more commits.
+    start = plan.head_sha
 
-    # A pass is one gate, one review and, when the head is not approved, one fix. The loop stops at the first approved head.
-    approved = False
+    step("implement", item, WRITER, outputs = MESSAGE, output_tries = 3, inputs = {"item": item, "plan": plan.text, "gate": checks})
 
-    for _ in range(3):
-        check = judged(item, rerun_void)
-        findings = check.report
+    for number in range(MAX_PASSES):
+        check = judged(item)
 
         if check.passed:
-            review = agent(
-                name = "review",
-                prompt = "prompts/review.md",
-                model = MODEL, runner = "opencode", timeout = "10m", idle_timeout = "2m",
+            review = step(
+                "review",
+                item,
+                REVIEWER,
                 pin = check.head,
-                outputs = ["verdict"],
-                output_tries = 2,
                 edits = False,
-                inputs = {"item": item},
+                outputs = {"verdict": {"enum": ["approve", "changes"]}, "findings": {"type": "string"}},
+                output_tries = 3,
+                inputs = {"item": item, "start": start},
             )
-            capped(review, "review", item)
-            approved = review.verdict == "approve"
-            findings = review.text
 
-        if approved:
-            break
+            if review.verdict == "approve":
+                push(name = "push", branch = item.id, head = check.head, expect = "")
+                note = "\n\nThe checks passed and %s approved commit %s." % (REVIEWER, check.head[:12])
+                pr_open(name = "open", title = item.title, body = item.body.strip() + note + closing(item), base = BASE)
+                return
 
-        fix = agent(name = "fix", prompt = "prompts/fix.md", model = MODEL, runner = "opencode", timeout = "10m", idle_timeout = "2m", outputs = ["commit_subject", "commit_body"], output_tries = 2, inputs = {"item": item, "findings": findings})
-        capped(fix, "fix", item)
+            findings = review.findings or "The review asked for changes and named none. Compare the diff with the task and fix what is missing."
+        else:
+            findings = check.report or "The gate failed and printed nothing. Run `%s` and fix every failure." % checks
 
-    # The branch goes into the source repository under the id of the item. An item that used all of its passes is not pushed.
-    # The engine pushes the head that the gate and the review saw, so no step of the item needs a credential. With no lease, git takes only a new branch or a fast forward.
-    # The push is the last step, so it needs no patched: a run that passed the old command push has ended, and a resume of a run whose push failed starts again at the failed step.
-    if approved:
-        push(name = "push", branch = item.id, head = check.head, expect = "")
+        if number < MAX_PASSES - 1:
+            step("fix", item, WRITER, outputs = MESSAGE, output_tries = 3, inputs = {"item": item, "plan": plan.text, "findings": findings, "start": start, "gate": checks})
+
+    fail("REFUSE: %d passes ended with no approved commit, so there is no pull request. The last findings:\n%s" % (MAX_PASSES, findings))
