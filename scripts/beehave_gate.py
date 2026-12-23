@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Gate for beehest on this repository.
 
-Runs the same two checks as the Verify workflow, then writes a JUnit XML
-report so the engine records a real test result. A gate that exits 0 with no
-report fails, so the report is written even when a check fails.
+Runs scripts/ci.sh, the same script as the Verify workflow and the pre-push
+hook, and scripts/check_pages.py. Then it writes a JUnit XML report so the
+engine records a real test result. A gate that exits 0 with no report fails,
+so the report is written even when a check fails.
 
-Nothing here writes into the repository: the build's --check mode verifies a
-copy in a temp folder, and Python's bytecode cache is redirected to /tmp.
+The checks write nothing into the repository: ci.sh builds in a temp folder,
+and Python's bytecode cache is redirected to /tmp. Only reports/ is written.
 """
 
 from __future__ import annotations
@@ -22,20 +23,12 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "reports" / "gate.xml"
 
-COMPILE_TARGETS = [str(p) for p in sorted((ROOT / "scripts").glob("*.py"))] + [
-    str(ROOT / "edit.py")
-]
-
 CHECKS = [
+    ("ci", ["sh", str(ROOT / "scripts" / "ci.sh")], "sh scripts/ci.sh"),
     (
-        "compile",
-        [sys.executable, "-m", "py_compile", *COMPILE_TARGETS],
-        "python3 -m py_compile scripts/*.py edit.py",
-    ),
-    (
-        "site",
-        [sys.executable, str(ROOT / "scripts" / "build.py"), "--check"],
-        "python3 scripts/build.py --check",
+        "pages",
+        [sys.executable, str(ROOT / "scripts" / "check_pages.py")],
+        "python3 scripts/check_pages.py",
     ),
 ]
 
@@ -61,7 +54,8 @@ def run(command: list[str], cwd: Path, env: dict[str, str]) -> tuple[bool, str, 
 
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="beehest-gate-") as cache:
-        env = dict(os.environ, PYTHONPYCACHEPREFIX=cache)
+        # The sandbox closes ~/.gitconfig, and git stops when it cannot read it. The checks need no git settings.
+        env = dict(os.environ, PYTHONPYCACHEPREFIX=cache, GIT_CONFIG_GLOBAL=os.devnull)
         results = [(name, *run(command, ROOT, env)) for name, command, _ in CHECKS]
 
     failed = [result for result in results if not result[1]]
