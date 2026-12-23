@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 
 # Editor / OS droppings
+.directory
 .DS_Store
 Thumbs.db
 *.bak

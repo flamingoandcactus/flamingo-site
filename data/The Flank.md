@@ -1064,3 +1064,39 @@
 - **Transaction was made on:** 12-13-2026
 
 ---
+
+## Transaction 88
+
+- **Withdraw of:** $0.00
+- **Deposit of:** $450.00
+- **New balance:** $6,273.01
+- **Silver holdings:** 200g, 5.6oz
+- **Gold holdings:** 1g
+- **Cash:** $1.00
+- **Coin:** $13.02
+- **Checking:** $31.00
+- **Savings:** $0.00
+- **Deep savings:** $6,227.99
+- **Private:** no
+- **Notes:** Normal monthly $450 deposit, received December 16. $480.65 was moved from checking to deep savings on 12-18-2026 (internal transfer between accounts, not recorded as a separate transaction).
+- **Transaction was made on:** 12-16-2026
+
+---
+
+## Transaction 89
+
+- **Withdraw of:** $25.00
+- **Deposit of:** $0.00
+- **New balance:** $6,248.01
+- **Silver holdings:** 200g, 5.6oz
+- **Gold holdings:** 1g
+- **Cash:** $1.00
+- **Coin:** $13.02
+- **Checking:** $6.00
+- **Savings:** $0.00
+- **Deep savings:** $6,227.99
+- **Private:** no
+- **Notes:** This withdrawal was from checking for an individual membership to OSHWA (Open Source Hardware Association). Bear will operate under Flamingo & Cactus with said membership. Approved by Bear J. Hartjen.
+- **Transaction was made on:** 12-22-2026
+
+---
