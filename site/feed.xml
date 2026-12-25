@@ -5,20 +5,27 @@
   <link>https://flamingoandcactus.com/</link>
   <description>News, progress notes, and announcements from Flamingo &amp; Cactus.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
   <item>
-   <title>Bear joined the OSHWA community as an indiviual member</title>
+   <title>Rendered rotation of my latest work on version 1.1 of the dev brain, documented start of my…</title>
    <link>https://flamingoandcactus.com/latest.html</link>
-   <guid isPermaLink="false">latest-2026-12-22-13413509</guid>
-   <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
-   <description>Bear joined the OSHWA community as an indiviual member.</description>
+   <guid isPermaLink="false">latest-2026-12-23-a7bdecfc</guid>
+   <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+   <description>Rendered rotation of my latest work on version 1.1 of the dev brain, documented start of my experimentation on physical connections to the development boards, new firmware linking in .mds, and mild…</description>
   </item>
   <item>
-   <title>Ported PIE V1.8 to Zephyr on the v1.0 dev brain on it's RISC-V cores</title>
+   <title>Bear joined the OSHWA community as an individual member</title>
    <link>https://flamingoandcactus.com/latest.html</link>
-   <guid isPermaLink="false">latest-2026-12-18-de7f12b8</guid>
+   <guid isPermaLink="false">latest-2026-12-22-45bc01b5</guid>
+   <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+   <description>Bear joined the OSHWA community as an individual member.</description>
+  </item>
+  <item>
+   <title>Ported PIE V1.8 to Zephyr on the v1.0 dev brain on its RISC-V cores</title>
+   <link>https://flamingoandcactus.com/latest.html</link>
+   <guid isPermaLink="false">latest-2026-12-18-78d6cdb9</guid>
    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-   <description>Ported PIE V1.8 to Zephyr on the v1.0 dev brain on it's RISC-V cores.</description>
+   <description>Ported PIE V1.8 to Zephyr on the v1.0 dev brain on its RISC-V cores.</description>
   </item>
   <item>
    <title>PIE V1.8 got ported to V1.0 of the dev brain on ARM in Rust and Zig</title>
@@ -28,16 +35,16 @@
    <description>PIE V1.8 got ported to V1.0 of the dev brain on ARM in Rust and Zig.</description>
   </item>
   <item>
-   <title>Make Flamingo &amp; Cactus an org on GitHub, Port MicroPython onto Lamoka1-DEV-Brain-R1 (Took a very…</title>
+   <title>Made Flamingo &amp; Cactus an org on GitHub, Port MicroPython onto Lamoka1-DEV-Brain-R1 (Took a very…</title>
    <link>https://flamingoandcactus.com/latest.html</link>
-   <guid isPermaLink="false">latest-2026-12-16-ca9bf59c</guid>
+   <guid isPermaLink="false">latest-2026-12-16-26942477</guid>
    <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
-   <description>Make Flamingo &amp; Cactus an org on GitHub, Port MicroPython onto Lamoka1-DEV-Brain-R1 (Took a very long time to debug the button debouncing/general EM interference from poor routing decisions on v1.0),</description>
+   <description>Made Flamingo &amp; Cactus an org on GitHub, Port MicroPython onto Lamoka1-DEV-Brain-R1 (Took a very long time to debug the button debouncing/general EM interference from poor routing decisions on v1.0),</description>
   </item>
   <item>
    <title>Got CircuitPython running on the v1.0 dev brain (still needs to be tested)</title>
    <link>https://flamingoandcactus.com/latest.html</link>
-   <guid isPermaLink="false">latest-2026-12-15-31423940</guid>
+   <guid isPermaLink="false">latest-2026-12-15-239ca0ff</guid>
    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
    <description>Got CircuitPython running on the v1.0 dev brain (still needs to be tested).</description>
   </item>

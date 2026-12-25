@@ -267,6 +267,7 @@ CSS = r'''  :root{
     margin:14px 0 2px;
   }
   .tagline{color:var(--muted);font-size:14px;font-style:italic;margin:0 0 18px}
+  .tagline a{color:var(--link)}
   .hr{height:2px;background:var(--ink);margin:0}
   .hr.thin{height:1px;background:var(--rule)}
 
@@ -523,7 +524,7 @@ __CSS__
   <div class="masthead">
     <img src="__LOGO__" alt="Flamingo and Cactus">
     <h1>The Flank Ledger</h1>
-    <p class="tagline">Flamingo &amp; Cactus Group</p>
+    <p class="tagline">Flamingo &amp; Cactus Group &mdash; <a href="about.html">about this ledger</a></p>
   </div>
   <div class="hr"></div>
 
