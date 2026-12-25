@@ -6472,7 +6472,7 @@ process.stdout.write(JSON.stringify(out));
                and 'width="672" height="1064"' in products_html
                and 'width="440" height="440"' in index_html,
                "the repo renders carry their intrinsic sizes")
-        expect("U-till is an open source handheld device designed with as many features reasonable"
+        expect("U-till is an open source handheld device designed with as many features as possible"
                in products_html
                and "micro SD card connectivity" in products_html,
                "the U-till explanation is present")

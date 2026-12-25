@@ -12,7 +12,7 @@
 <img class="secimg" src="https://raw.githubusercontent.com/flamingoandcactus/U-till/master/Images/u-till-render-bottom.webp" alt="Bottom view of the U-till handheld unit">
 </div>
 
-<p style="font-size:16px">U-till is an open source handheld device designed with as many features reasonable, so that anyone can build the experience they want. U-till includes a chargeable battery, unique RGB matrix display, portable game console style front buttons/main user control, micro SD card connectivity, so you can do more, and store more on your device, a microphone for various features, a 3.5mm headphone jack for audio out capability, and many more additions to make the coolest (subjective) open source handheld device.</p>
+<p style="font-size:16px">U-till is an open source handheld device designed with as many features as possible, so that anyone can build the experience they want. U-till includes a chargeable battery, unique RGB matrix display, portable game console style front buttons/main user control, micro SD card connectivity, so you can do more, and store more on your device, a microphone for various features, a 3.5mm headphone jack for audio out capability, and many more additions to make the coolest (subjective) open source handheld device.</p>
 
 <p>[github-stats:flamingoandcactus/U-till]</p>
 
